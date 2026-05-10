@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 Million Checkboxes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">☑</span>
+        <span class="logo-text">1M Checkboxes</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-live" id="connection-badge">● CONNECTING</span>
+        <span class="badge badge-users" id="users-badge">0 online</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="stats-strip">
+        <div class="stat">
+          <span class="stat-val" id="stat-checked">—</span>
+          <span class="stat-label">checked</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-val" id="stat-total">1,000,000</span>
+          <span class="stat-label">total</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-val" id="stat-toggles">—</span>
+          <span class="stat-label">all-time toggles</span>
+        </div>
+      </div>
+      <div class="auth-zone" id="auth-zone">
+        <button class="btn btn-login" id="btn-login">Sign In to Play</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── LOGIN MODAL ─────────────────────────────────────────────────────── -->
+  <div class="modal-overlay" id="login-modal" hidden>
+    <div class="modal">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-header">
+        <span class="modal-icon">☑</span>
+        <h2>Join the Grid</h2>
+        <p>Sign in to toggle checkboxes in real time</p>
+      </div>
+      <div class="modal-body">
+        <div class="login-section" id="demo-login-section">
+          <label class="input-label">Choose a display name</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="demo-username"
+              class="text-input"
+              placeholder="your name here"
+              maxlength="32"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="btn btn-primary" id="btn-demo-login">Enter</button>
+          </div>
+          <p class="input-hint">Demo mode — no account needed</p>
+        </div>
+        <div class="divider"><span>or</span></div>
+        <a href="/auth/google" class="btn btn-google">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/>
+            <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.909-2.258c-.806.54-1.837.86-3.047.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+            <path d="M3.964 10.707A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+            <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RATE LIMIT TOAST ────────────────────────────────────────────────── -->
+  <div class="toast" id="rate-toast" hidden>
+    <span class="toast-icon">⚡</span>
+    <span id="toast-msg">Slow down! Rate limit hit.</span>
+  </div>
+
+  <!-- ── ACTIVITY FEED ───────────────────────────────────────────────────── -->
+  <div class="activity-feed" id="activity-feed"></div>
+
+  <!-- ── MAIN GRID ───────────────────────────────────────────────────────── -->
+  <main class="main">
+    <div class="grid-controls">
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+        <span class="zoom-label" id="zoom-label">6px</span>
+        <button class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+      </div>
+      <div class="viewport-info" id="viewport-info">Loading grid…</div>
+      <label class="toggle-label">
+        <input type="checkbox" id="highlight-mine" />
+        <span>Highlight mine</span>
+      </label>
+    </div>
+
+    <div class="grid-container" id="grid-container">
+      <canvas id="grid-canvas" tabindex="0"></canvas>
+      <div class="grid-loading" id="grid-loading">
+        <div class="spinner"></div>
+        <p>Loading 1,000,000 checkboxes…</p>
+      </div>
+    </div>
+
+    <div class="grid-footer">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <span id="progress-label">0% checked</span>
+    </div>
+  </main>
+
+  <!-- ── DEBUG PANEL ─────────────────────────────────────────────────────── -->
+  <div class="debug-panel" id="debug-panel">
+    <span class="debug-title">⚙ Debug</span>
+    <span id="debug-ws">WS: —</span>
+    <span id="debug-latency">Latency: —</span>
+    <span id="debug-fps">FPS: —</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
